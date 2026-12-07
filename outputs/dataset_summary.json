@@ -1,0 +1,8 @@
+{
+  "n_encounters": 101766,
+  "n_patients": 71518,
+  "los_min": 1,
+  "los_max": 14,
+  "los_mean": 4.4,
+  "pct_los_ge_7": 20.8
+}

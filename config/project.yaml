@@ -1,0 +1,53 @@
+data:
+  raw_csv: diabetic_data.csv
+  ids_mapping: IDS_mapping.csv
+  outcome: time_in_hospital
+  patient_id: patient_nbr
+  encounter_id: encounter_id
+
+split:
+  test_fraction: 0.2
+  random_state: 625
+  group_by: patient_nbr
+
+cv:
+  n_folds: 5
+
+feature_sets:
+  admission:
+    - race
+    - gender
+    - age
+    - weight
+    - admission_type_id
+    - discharge_disposition_id
+    - admission_source_id
+    - payer_code
+    - medical_specialty
+    - number_outpatient
+    - number_emergency
+    - number_inpatient
+    - diag_1
+    - diag_2
+    - diag_3
+    - number_diagnoses
+  full_encounter:
+    - num_lab_procedures
+    - num_procedures
+    - num_medications
+    - max_glu_serum
+    - A1Cresult
+    - change
+    - diabetesMed
+
+models:
+  l1_poisson:
+    max_iter: 500
+    tol: 1.0e-6
+    lambda_grid: [0.001, 0.01, 0.1, 1.0, 10.0]
+
+metrics:
+  - mae
+  - poisson_deviance
+
+prolonged_los_threshold: 7

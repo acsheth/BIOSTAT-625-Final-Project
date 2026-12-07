@@ -1,0 +1,85 @@
+{
+  "summary": {
+    "n_encounters": 101766,
+    "n_patients": 71518,
+    "los_min": 1,
+    "los_max": 14,
+    "los_mean": 4.4,
+    "pct_los_ge_7": 20.8
+  },
+  "los_histogram": {
+    "1": 14208,
+    "2": 17224,
+    "3": 17756,
+    "4": 13924,
+    "5": 9966,
+    "6": 7539,
+    "7": 5859,
+    "8": 4391,
+    "9": 3002,
+    "10": 2342,
+    "11": 1855,
+    "12": 1448,
+    "13": 1210,
+    "14": 1042
+  },
+  "method_notes": "20% patient hold-out; 3-fold GroupKFold for L1 alpha; preprocessing fit on training encounters only.",
+  "feature_sets": {
+    "admission": {
+      "models": {
+        "mean_baseline": {
+          "mae": 2.3351540184596833,
+          "poisson_deviance": 1.8495966767518681
+        },
+        "l1_poisson_custom": {
+          "mae": 2.1689268142318396,
+          "poisson_deviance": 1.6235660004937764,
+          "alpha": 1e-05,
+          "n_iter": 400,
+          "fit_time_s": 16.951,
+          "n_nonzero_coef": 2227
+        },
+        "poisson_sklearn": {
+          "mae": 1.9845674316353406,
+          "poisson_deviance": 1.403144693747151,
+          "alpha": 1e-05,
+          "fit_time_s": 10.702
+        },
+        "random_forest": {
+          "mae": 1.9987029851395013,
+          "poisson_deviance": 1.4104301048564525,
+          "fit_time_s": 81.777
+        }
+      },
+      "leakage_gap_mae_vs_admission_rf": null
+    },
+    "full": {
+      "models": {
+        "mean_baseline": {
+          "mae": 2.3351540184596833,
+          "poisson_deviance": 1.8495966767518681
+        },
+        "l1_poisson_custom": {
+          "mae": 1.9285702327157577,
+          "poisson_deviance": 1.3505954432156169,
+          "alpha": 1e-05,
+          "n_iter": 400,
+          "fit_time_s": 7.839,
+          "n_nonzero_coef": 2177
+        },
+        "poisson_sklearn": {
+          "mae": 1.6952045801552884,
+          "poisson_deviance": 1.055605592531654,
+          "alpha": 1e-05,
+          "fit_time_s": 4.12
+        },
+        "random_forest": {
+          "mae": 1.681864475745318,
+          "poisson_deviance": 1.0414480107092343,
+          "fit_time_s": 60.363
+        }
+      },
+      "leakage_gap_mae_vs_admission_rf": 0.317
+    }
+  }
+}

@@ -4,6 +4,12 @@
 
 Model performance, **computational efficiency**, and **information leakage** using the [UCI Diabetes 130-US Hospitals](https://archive.ics.uci.edu/dataset/296/diabetes) dataset (101,766 encounters, 71,518 patients).
 
+**Repository:** [biostat-625-code-project](https://cursor.com/codebase/aayush-chetan-sheth/biostat-625-code-project) (private Cursor-hosted repo)
+
+```bash
+git clone https://origin.cursor.com/aayush-chetan-sheth/biostat-625-code-project.git
+```
+
 ---
 
 ## Quick start

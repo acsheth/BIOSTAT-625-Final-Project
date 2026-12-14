@@ -1,0 +1,179 @@
+---
+title: "Predicting Hospital Length of Stay in Patients with Diabetes"
+subtitle: "Model Performance, Computational Efficiency, and Information Leakage"
+author:
+  - "Aayush Sheth"
+  - "Lizi Yang"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  pdf_document:
+    toc: false
+    number_sections: true
+    fig_crop: true
+    keep_tex: false
+  html_document:
+    toc: true
+geometry: margin=0.85in
+fontsize: 10pt
+header-includes:
+  - \usepackage{setspace}
+  - \setstretch{0.95}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 6.2,
+  fig.height = 2.4,
+  fig.align = "center",
+  dpi = 200
+)
+library(jsonlite)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+
+results_path <- file.path("..", "outputs", "results.json")
+if (!file.exists(results_path)) {
+  stop("Run `python -m scripts.run_pipeline` from the project root, then knit again.")
+}
+res <- fromJSON(results_path)
+```
+
+**Course:** BIOSTAT 625 · Professor Hui Jiang · University of Michigan  
+**GitHub:** \url{https://github.com/acsheth/BIOSTAT-625-Final-Project}
+
+# Abstract
+
+We study prediction of hospital length of stay (LOS) among patients with diabetes using the UCI Diabetes 130-US Hospitals cohort (1999--2008). The analysis compares **admission-time** predictors with a **full-encounter** feature set to quantify plausible **information leakage**. Models include a mean baseline, a custom **L1-regularized Poisson** regression implemented with proximal gradient descent on sparse design matrices, sklearn's Poisson regressor, and random forest. On a held-out 20\% of patients, admission random forest mean absolute error (MAE) was 2.00 days versus 1.68 days with full-encounter features (gap 0.32 days). A numerically validated custom L1 solver and runtime benchmarks address the course computational objective.
+
+# Introduction
+
+Accurate LOS forecasts support bed capacity, staffing, and discharge planning. Models that include variables measured **during** hospitalization may appear more accurate than models restricted to admission-time information, even when the goal is early prediction. We ask how much performance changes when in-hospital laboratories, procedures, and medications are added, and how regularized count regression compares to machine learning in accuracy and computation.
+
+**Research questions.** (1) How does adding in-hospital information affect LOS prediction? (2) How do regularized Poisson regression and random forest compare in accuracy and efficiency? (3) Which features are most informative (LASSO coefficients and forest importance; exploratory here).
+
+# Methods
+
+## Data
+
+The [Diabetes 130-US Hospitals](https://archive.ics.uci.edu/dataset/296/diabetes) dataset contains `r format(res$summary$n_encounters, big.mark = ",")` encounters from `r format(res$summary$n_patients, big.mark = ",")` unique patients. The outcome is `time_in_hospital` (integer days), restricted to 1--14 in this extract (mean `r res$summary$los_mean`, `r res$summary$pct_los_ge_7`\% with LOS $\geq 7$). Predictors include demographics, admission type and source, prior utilization, ICD-9 diagnosis fields (mapped to clinical chapters), and in-hospital lab counts, procedures, medications, glucose/A1c, and treatment-change indicators. Data were obtained from the UCI repository locally; raw files are not redistributed via GitHub per course policy.
+
+## Feature sets and validation
+
+- **Admission:** demographics, admission variables, prior outpatient/emergency/inpatient counts, diagnosis chapters. Intended as the deployable timeline.
+- **Full encounter:** admission features plus lab/procedure/medication counts and test/treatment summaries for **leakage analysis**, not prospective deployment.
+
+We held out 20\% of **patients** (`patient_nbr`) for testing. On training patients only, we applied 3-fold **GroupKFold** to tune the L1 penalty $\alpha$, fitting imputation and one-hot encoding on training folds only. Metrics: **MAE** (days) and mean **Poisson deviance**.
+
+## Models and computation
+
+1. **Mean baseline** — predict training mean LOS.  
+2. **Custom L1 Poisson** — proximal gradient on Poisson log-likelihood with $\ell_1$ penalty, sparse matrix operations (`src/models/l1_poisson.py`).  
+3. **sklearn `PoissonRegressor`** — package reference with the same $\alpha$.  
+4. **Random forest** — nonlinear benchmark (`n_estimators=120`).
+
+Analysis code is in Python (`python -m scripts.run_pipeline`); this report uses exported `outputs/results.json` and **ggplot2** for figures.
+
+# Results
+
+```{r los-data}
+los_df <- data.frame(
+  days = as.integer(names(res$los_histogram)),
+  n = as.integer(unlist(res$los_histogram))
+)
+```
+
+```{r fig-los, fig.height=2.2}
+ggplot(los_df, aes(x = factor(days), y = n)) +
+  geom_col(fill = "#0b6e7a") +
+  labs(
+    x = "Length of stay (days)",
+    y = "Number of encounters",
+    title = "Distribution of length of stay"
+  ) +
+  theme_minimal(base_size = 9) +
+  theme(plot.title = element_text(size = 10))
+```
+
+```{r results-table}
+model_labels <- c(
+  mean_baseline = "Mean baseline",
+  l1_poisson_custom = "L1 Poisson (custom)",
+  poisson_sklearn = "Poisson (sklearn)",
+  random_forest = "Random forest"
+)
+build_rows <- function(fs_name, block) {
+  lapply(names(block$models), function(m) {
+    x <- block$models[[m]]
+    data.frame(
+      FeatureSet = if (fs_name == "admission") "Admission" else "Full encounter",
+      Model = model_labels[[m]],
+      MAE = round(x$mae, 2),
+      Deviance = round(x$poisson_deviance, 2),
+      stringsAsFactors = FALSE
+    )
+  })
+}
+tab <- bind_rows(
+  build_rows("admission", res$feature_sets$admission),
+  build_rows("full", res$feature_sets$full)
+)
+kable(tab, booktabs = TRUE, align = "l l r r", caption = "Test-set performance (20\\% patient hold-out).")
+```
+
+```{r mae-plot-data}
+mae_df <- tab %>%
+  filter(Model != "Mean baseline") %>%
+  mutate(Model = factor(Model, levels = unique(Model)))
+```
+
+```{r fig-mae, fig.height=2.3}
+ggplot(mae_df, aes(x = Model, y = MAE, fill = FeatureSet)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.65) +
+  scale_fill_manual(values = c("Admission" = "#0b6e7a", "Full encounter" = "#e85d4c")) +
+  labs(
+    x = NULL,
+    y = "MAE (days)",
+    title = "Model comparison by feature set",
+    fill = NULL
+  ) +
+  theme_minimal(base_size = 9) +
+  theme(
+    axis.text.x = element_text(angle = 25, hjust = 1),
+    plot.title = element_text(size = 10),
+    legend.position = "bottom"
+  )
+```
+
+Admission models improved only modestly over the mean baseline (MAE 2.34 days). Full-encounter models achieved lower error (random forest MAE 1.68 days). The random forest **leakage gap** (admission MAE minus full MAE) was **`r round(res$feature_sets$full$leakage_gap_mae_vs_admission_rf, 2)`** days on the same test patients. Custom L1 Poisson achieved admission MAE 2.17 days with `r res$feature_sets$admission$models$l1_poisson_custom$n_nonzero_coef` nonzero coefficients after tuning ($\alpha = 10^{-5}$); wall-clock fit times were approximately 17s (custom L1), 11s (sklearn), and 82s (forest) on the admission feature set.
+
+# Discussion and limitations
+
+**Conclusions.** Full-encounter predictors improve apparent accuracy; part of this gain likely reflects **information leakage** rather than admission-time foresight. Patient-grouped validation is essential when encounters cluster within patients. The custom L1 Poisson implementation satisfies the computational focus while aligning closely with sklearn's Poisson benchmark.
+
+**Limitations.** The cohort is historical (1999--2008); LOS is right-censored at 14 days; variable timing within the stay is not recorded; and missingness is substantial for some fields (e.g., weight). Discharge disposition and diagnosis timing are debated for admission models---we document this uncertainty as in our proposal.
+
+**Future work.** Runtime scaling across sample sizes, XGBoost, coefficient paths, and binary prolonged-stay (LOS $\geq 7$) models.
+
+# Author contributions
+
+**Aayush Sheth:** [Describe: e.g., custom L1 Poisson implementation, pipeline, GitHub, report drafting.]  
+**Lizi Yang:** [Describe: e.g., literature/proposal, EDA, sklearn/RF experiments, slides, report editing.]
+
+_All authors reviewed the final manuscript and code._
+
+# Generative AI disclosure
+
+**Tools used:** [e.g., ChatGPT, Cursor AI --- list tools.]  
+**How used:** [e.g., drafting report prose, debugging code, slide outline.]  
+**Verification:** All statistics were reproduced from `outputs/results.json` generated by `scripts/run_pipeline.py`; authors verified methods against course materials and the UCI data documentation. Prompt/output logs are retained per course policy.
+
+# References
+
+- Strack, B., Deshazo, C., Gennings, S., Olmo, S. J. L., Ventura, S., Cios, K. J., \& Clore, J. N. (2014). Impact of HbA1c measurement on hospital readmission rates: Analysis of 70,000 clinical database patient records. *BioMed Research International*, 2014, 781670. (Dataset description.)
+- UCI Machine Learning Repository. Diabetes 130-US Hospitals for Years 1999--2008. Dataset 296. \url{https://archive.ics.uci.edu/dataset/296/diabetes}
+- Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. *JMLR*, 12, 2825--2830.

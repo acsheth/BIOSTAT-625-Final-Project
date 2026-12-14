@@ -14,3 +14,8 @@ Thumbs.db
 
 # Optional: regenerate with pipeline
 # outputs/
+
+# Local AI prompt drafts (not for repository)
+*CHATGPT*
+*Claude*
+*chatgpt*

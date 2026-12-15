@@ -1,0 +1,44 @@
+[
+  {
+    "test": "independent_scipy_reference",
+    "alpha": 0.0,
+    "reference_success": true,
+    "custom_converged": true,
+    "max_prediction_difference": 7.21627211319742e-08,
+    "objective_difference": 0.0,
+    "kkt_residual": 8.015879324752007e-09,
+    "monotone_objective": true,
+    "passed": true
+  },
+  {
+    "test": "independent_scipy_reference",
+    "alpha": 0.1,
+    "reference_success": true,
+    "custom_converged": true,
+    "max_prediction_difference": 4.494373389007933e-07,
+    "objective_difference": 2.9976021664879227e-15,
+    "kkt_residual": 3.3927862297389312e-09,
+    "monotone_objective": true,
+    "passed": true
+  },
+  {
+    "test": "intercept_only_closed_form",
+    "passed": true
+  },
+  {
+    "test": "admission_feature_exclusions",
+    "passed": true
+  },
+  {
+    "test": "categorical_ids",
+    "passed": true
+  },
+  {
+    "test": "icd_chapter_boundaries",
+    "passed": true
+  },
+  {
+    "test": "training_only_encoder",
+    "passed": true
+  }
+]

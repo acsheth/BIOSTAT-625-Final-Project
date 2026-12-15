@@ -1,0 +1,9 @@
+{
+  "pdf_pages": 5,
+  "word_rendered_pages": 4,
+  "pdf_pages_visually_reviewed": 5,
+  "word_pages_visually_reviewed": 4,
+  "figure_count": 6,
+  "layout_review": "No clipping or overlap observed; tables and figure captions checked.",
+  "python_docx_version": "1.2.0"
+}

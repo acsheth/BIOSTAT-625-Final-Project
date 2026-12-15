@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_poisson_deviance
+from .data_access import data_path, EXPECTED_SHA256
 
 ROOT=Path(__file__).resolve().parent.parent
 OUT=ROOT/'lizi_revision'/'outputs'
@@ -29,26 +30,38 @@ def main():
         assert (np.diff(history.objective)<=1e-10).all()
     original=json.loads((ROOT/'outputs'/'results.json').read_text())
     assert abs(m.iloc[0].mae-original['feature_sets']['admission']['models']['mean_baseline']['mae'])<1e-12
-    # Compare every baseline-tracked file to the local upstream snapshot commit.
+    # Use the immutable upstream commit where present, or the recorded manifest
+    # for a source archive. Never assume an arbitrary local main is upstream.
     upstream='079deb626afc0cd42212513c89ad7d5dd380a358'
     probe=subprocess.run(['git','cat-file','-e',upstream+'^{commit}'],cwd=ROOT,
                          stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-    baseline=upstream if probe.returncode==0 else subprocess.check_output(
-        ['git','rev-parse','main'],cwd=ROOT,text=True).strip()
-    names=subprocess.check_output(['git','ls-tree','-r','--name-only',baseline],cwd=ROOT,text=True).splitlines()
+    baseline=upstream if probe.returncode==0 else None
+    previous=json.loads((OUT/'verification.json').read_text())
+    expected_hashes=previous['original_sha256']
+    names=list(expected_hashes)
     hashes={}
     for name in names:
-        expected=subprocess.check_output(['git','show',baseline+':'+name],cwd=ROOT)
+        if name=='diabetic_data.csv':
+            # Assignment excludes large raw files. Its ignored local copy is
+            # checked separately; all original code and documentation stay intact.
+            continue
+        expected=(hashlib.sha256(subprocess.check_output(['git','show',baseline+':'+name],cwd=ROOT)).hexdigest()
+                  if baseline else expected_hashes[name])
         actual=(ROOT/name).read_bytes()
-        assert actual==expected, 'Original file changed: '+name
+        assert hashlib.sha256(actual).hexdigest()==expected, 'Original file changed: '+name
         hashes[name]=hashlib.sha256(actual).hexdigest()
+    data_hash=hashlib.sha256(data_path().read_bytes()).hexdigest()
+    assert data_hash==EXPECTED_SHA256
+    hashes['diabetic_data.csv']=EXPECTED_SHA256  # retain complete source manifest
     receipt={'passed':True,'model_rows_verified':len(m),'cv_rows_verified':len(cv),
-             'original_files_verified_unchanged':len(names),'baseline_local_commit':baseline,
+             'original_files_verified_unchanged':len(names)-1,'integrity_baseline':baseline or 'recorded upstream SHA256 manifest',
+             'raw_data_sha256':data_hash,'intentional_submission_exclusion':'diabetic_data.csv (large raw file; available through downloader)',
              'upstream_commit':'079deb626afc0cd42212513c89ad7d5dd380a358',
              'original_sha256':hashes,'checks':['metrics recomputed from local predictions',
                'all final and CV custom KKT residuals within threshold',
                'all recorded custom objective paths monotone',
-               'original mean baseline reproduced','original files byte-identical']}
+               'original mean baseline reproduced','28 original non-data files byte-identical',
+               'ignored local raw data matches documented checksum']}
     (OUT/'verification.json').write_text(json.dumps(receipt,indent=2))
     print(json.dumps({k:v for k,v in receipt.items() if k!='original_sha256'},indent=2))
 

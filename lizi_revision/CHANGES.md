@@ -22,7 +22,7 @@ The RF architecture is kept fixed rather than introducing an additional tuning s
 
 ## What stays intact
 
-All original source code, configuration, outputs, README, report template, slides, website, proposal and raw data stay byte-for-byte unchanged. The new Python modules, R figures, report, verification records and communication draft live only under `lizi_revision/`.
+All original source code, configuration, outputs, README, report template, slides, website and proposal stay byte-for-byte unchanged. The inherited large raw CSV is excluded from this submission branch to satisfy the assignment; a checksum-verified downloader stores it locally in an ignored directory. Upstream main and history remain intact. The new Python modules, R figures, report, verification records and communication draft live only under `lizi_revision/`.
 
 ## Scope decisions
 
@@ -30,4 +30,8 @@ XGBoost and prolonged-stay classification are deferred. Original web/slide outpu
 
 ## Before submission
 
-Read the rendered report and confirm the division of work and complete AI-use disclosure, especially the tools used during the original development. The automated run verifies calculations and selected numerical properties; it does not substitute for the authors understanding the code or reviewing the conclusions. No email is sent automatically. No branch is merged into upstream main.
+Read the rendered report and confirm the division of work and complete AI-use disclosure, with ChatGPT as the declared tool and prompt/output histories retained until grades are issued. The automated run verifies calculations and selected numerical properties; it does not substitute for the authors understanding the code or reviewing the conclusions. No email is sent automatically. No branch is merged into upstream main.
+
+## Review of the report editing approach
+
+The earlier revision changed the outline too extensively. The current version edits the supplied Aayush Word report directly, preserving the title, six numbered sections, original introduction and cohort description, and tracking changed wording and table values in a separate Word copy. The submission PDF is generated using R Markdown. Claims of superior MAE, substantial sparsity, an exact leakage amount, or equivalent-objective speed comparisons are not supported and have been removed or qualified.

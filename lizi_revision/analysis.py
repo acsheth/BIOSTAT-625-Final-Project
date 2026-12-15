@@ -26,6 +26,7 @@ from sklearn.model_selection import GroupKFold, GroupShuffleSplit
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from .solver import L1Poisson
+from .data_access import data_path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -99,6 +100,8 @@ def make_model(name, alpha=None):
         return L1Poisson(alpha=alpha)
     if name == 'sklearn_l2':
         return PoissonRegressor(alpha=alpha, solver='newton-cholesky', max_iter=1000, tol=1e-7)
+    if name != 'random_forest':
+        raise ValueError(f'Unknown model: {name}')
     return RandomForestRegressor(n_estimators=120, max_depth=14, min_samples_leaf=40,
                                  random_state=SEED, n_jobs=1)
 
@@ -109,6 +112,8 @@ def fit_checked(model, X, y):
         model.fit(X, y)
     if any(issubclass(w.category, ConvergenceWarning) for w in caught):
         raise RuntimeError('Package solver did not converge')
+    for warning in caught:
+        warnings.warn(str(warning.message), warning.category)
     if hasattr(model, 'converged_') and not model.converged_:
         raise RuntimeError(f'Custom solver failed KKT convergence: {model.kkt_residual_}')
     return model
@@ -116,7 +121,7 @@ def fit_checked(model, X, y):
 
 def main():
     OUT.mkdir(exist_ok=True)
-    path = ROOT / 'diabetic_data.csv'
+    path = data_path()
     df = load_data(path)
     y = df.time_in_hospital.to_numpy(float)
     groups = df.patient_nbr.to_numpy()

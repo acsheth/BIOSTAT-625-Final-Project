@@ -2,7 +2,7 @@
 
 The original admission feature set includes discharge disposition, and preprocessing is fitted before the internal CV split. This additive revision separates prediction timelines, fits preprocessing within folds, and reruns the analysis with explicit convergence and numerical validation.
 
-All new work lives under `lizi_revision/`. Every original file is preserved. The revised README identifies the new results as authoritative for this version; original website and slides retain the earlier analysis.
+All new work lives under `lizi_revision/`. Original code and documentation are preserved. The inherited large raw CSV is excluded from this submission branch, as required by the assignment; a checksum-verified downloader provides a local ignored copy. Upstream main and history remain intact. The revised README identifies the new results as authoritative for this version; original website and slides retain the earlier analysis.
 
 ## Changes
 

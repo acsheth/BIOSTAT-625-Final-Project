@@ -1,0 +1,112 @@
+[
+  {
+    "paragraph": 5,
+    "old": "Hospital length of stay (LOS) forecasting can support bed allocation, staffing, and discharge planning. We used the UCI Diabetes 130-US Hospitals (1999–2008) cohort to compare prediction using admission-oriented information with prediction using a broader set of encounter features. This comparison evaluates how information recorded during hospitalization may create information leakage when the intended use is prediction at admission. We evaluated a mean baseline, a custom L1-regularized Poisson regression, scikit-learn's PoissonRegressor, and random forest. Evaluation used an 80/20 patient-level hold-out, with three-fold GroupKFold tuning of the L1 penalty. On held-out patients, random forest MAE decreased from 2.00 days with admission features to 1.68 days with full-encounter features. The 0.32-day improvement illustrates the potential optimism introduced by information unavailable at admission. The custom L1 Poisson model achieved an admission-feature MAE of 2.17 days. Results should be interpreted in light of the historical cohort, 14-day LOS restriction, and uncertain timing of some variables.",
+    "new": "Hospital length of stay (LOS) forecasting can support bed allocation, staffing, and discharge planning. We used the UCI Diabetes 130-US Hospitals (1999–2008) cohort to compare prediction using admission-oriented information with prediction using a broader set of encounter features. This comparison evaluates how information recorded during hospitalization may create information leakage when the intended use is prediction at admission. We evaluated mean and median baselines, a custom L1-regularized Poisson regression, scikit-learn's PoissonRegressor, and random forest. Evaluation used an 80/20 patient-level hold-out, with three-fold GroupKFold tuning of the L1 and L2 penalties. On held-out patients, random forest MAE decreased from 2.25 days with conservative admission-oriented features to 1.69 days with full-encounter features. The 0.55-day improvement describes the contribution of the added retrospective information; it does not isolate a causal amount of leakage. The custom L1 Poisson model achieved an admission-feature MAE of 2.24 days, compared with 2.24 days for the median baseline. Results should be interpreted in light of the historical cohort, 14-day LOS restriction, and uncertain timing of some variables."
+  },
+  {
+    "paragraph": 8,
+    "old": "This study compares two feature timelines on the same patient-level test set. We ask: (1) how does adding in-hospital information change LOS prediction performance; (2) how do custom L1 Poisson regression and random forest compare in accuracy and computational efficiency; and (3) which patient, utilization, and clinical features appear important in the model analyses?",
+    "new": "This study compares two main feature timelines and a diagnosis sensitivity set on the same patient-level test set. We ask: (1) how does adding in-hospital information change LOS prediction performance; (2) how do custom L1 Poisson regression and random forest compare in accuracy and computational efficiency; and (3) which patient, utilization, and clinical features appear important in the model analyses?"
+  },
+  {
+    "paragraph": 11,
+    "old": "Candidate predictors included demographics; admission type, source, and discharge disposition; payer and medical specialty; prior outpatient, emergency, and inpatient utilization; and diagnosis codes. The three diagnosis fields were additionally represented by ICD-9 chapter groupings. The full-encounter feature set added counts of laboratory procedures, procedures, and medications, glucose and A1C result categories, and diabetes medication/treatment-change indicators.",
+    "new": "Candidate predictors included demographics; admission type, source, and discharge disposition; payer and medical specialty; prior outpatient, emergency, and inpatient utilization; and diagnosis codes. The three diagnosis fields were represented by ICD-9 chapter groupings in place of raw-code dummies. The full-encounter feature set included discharge disposition and added counts of laboratory procedures, procedures, and medications, glucose and A1C result categories, and diabetes medication/treatment-change indicators."
+  },
+  {
+    "paragraph": 13,
+    "old": "Feature timelines. The admission feature set included demographics, admission and administrative variables, prior utilization, and diagnosis information. The full-encounter set included these variables plus laboratory, procedure, medication, glucose/A1C, and treatment-change information. Discharge disposition and diagnosis timing are not timestamped in the UCI data; consequently, the admission set should be interpreted as the project's operational feature definition rather than a guarantee that every field is known at the instant of admission.",
+    "new": "Feature timelines. The conservative admission-oriented feature set included demographics, admission type and source, payer, admitting specialty, and prior healthcare utilization. Discharge disposition was excluded because it describes discharge. A diagnosis sensitivity set added diagnosis chapters and diagnosis count, whose availability at admission is unverified. The full-encounter set included these variables plus discharge disposition, laboratory, procedure, medication, glucose/A1C, and treatment-change information. The admission-oriented set is an operational definition rather than a guarantee that every administrative field is known at the instant of admission."
+  },
+  {
+    "paragraph": 14,
+    "old": "Preprocessing and validation. Missing tokens (including ?, NULL, and empty strings) were treated as missing values. Numeric and categorical variables were imputed using median and mode, respectively, and categorical variables were one-hot encoded into sparse design matrices. Diagnosis codes were grouped into ICD-9 chapters. Data were split 80/20 by patient_nbr, preventing encounters from the same patient from appearing in both training and test sets. Within the training patients, three-fold GroupKFold selected the custom L1 penalty from α ∈ {10⁻⁵, 10⁻⁴, 10⁻³, 10⁻², 0.05}. Preprocessing was fit on training data only, including within tuning folds.",
+    "new": "Preprocessing and validation. Missing tokens (including ?, NULL, and empty strings) were treated as missing values; the laboratory category None was retained as no test. Numeric variables were median-imputed and scaled without centering; categorical variables, including admission/discharge IDs, received an explicit missing level and one-hot encoding into sparse design matrices. Weight was omitted because 96.9% was missing. Data were split 80/20 by patient_nbr (seed 625), preventing encounters from the same patient from appearing in both training and test sets. Within the training patients, three-fold GroupKFold selected L1 and L2 penalties independently from {0.00001, 0.0001, 0.001, 0.01, 0.1, 1}. Preprocessing was fit on training data only, including within tuning folds."
+  },
+  {
+    "paragraph": 15,
+    "old": "Models and evaluation. We compared a training-mean baseline, a custom L1-regularized Poisson regression, scikit-learn's PoissonRegressor, and random forest (120 trees; maximum depth 14). The custom model minimizes mean Poisson negative log-likelihood plus an L1 penalty, using proximal gradient descent: a gradient update is followed by coefficient soft-thresholding. Sparse CSR matrix operations support high-dimensional one-hot predictors. The intercept is refit iteratively. The selected L1 penalty was 10⁻⁵. Scikit-learn's PoissonRegressor is an L2-regularized package benchmark, not an L1 implementation. Performance was assessed using mean absolute error (MAE, in days) and mean Poisson deviance; lower values indicate better performance. Fit times are approximate pipeline measurements reported by the project.",
+    "new": "Models and evaluation. We compared training-mean and training-median baselines, a custom L1-regularized Poisson regression, scikit-learn's PoissonRegressor, and random forest (120 trees; maximum depth 14; minimum leaf size 40, fixed as a benchmark). The custom model minimizes mean Poisson negative log-likelihood plus an L1 penalty, using proximal gradient descent: a gradient update is followed by coefficient soft-thresholding. Building on the original implementation, the revised solver adds backtracking, acceleration, and KKT stopping checks while reusing its sparse conversion and soft-threshold helpers. The intercept is unpenalized. Selected L1 penalties were 0.00001 for admission and 0.0001 for both other sets. PoissonRegressor uses L2 regularization and a Newton–Cholesky solver; it is a predictive benchmark, not an equivalent L1 implementation. Performance was assessed using MAE (days) and mean Poisson deviance; lower values indicate better performance."
+  },
+  {
+    "paragraph": 17,
+    "old": "Table 1 summarizes held-out performance. The mean baseline had MAE 2.34 days and Poisson deviance 1.85 for both feature sets. With admission features, scikit-learn PoissonRegressor achieved the lowest MAE (1.98 days), narrowly ahead of random forest (2.00 days). The custom L1 Poisson model achieved MAE 2.17 days. With full-encounter features, random forest performed best (MAE 1.68; deviance 1.04), followed closely by scikit-learn PoissonRegressor (MAE 1.70; deviance 1.06).",
+    "new": "Table 1 summarizes held-out performance. The mean baseline had MAE 2.34 days and Poisson deviance 1.85 for all feature sets; the median baseline had MAE 2.24 days. With conservative admission-oriented features, fitted models achieved MAE 2.24–2.25 days, and none improved on the median baseline using unrounded errors. With diagnosis information, model MAE decreased to 2.09–2.10 days. With full-encounter features, random forest performed best (MAE 1.69; deviance 1.06), followed closely by the custom L1 and package L2 models (both MAE 1.73; deviance 1.09)."
+  },
+  {
+    "paragraph": 20,
+    "old": "Figure 1. Held-out MAE by model and feature timeline. Lower values indicate better prediction.",
+    "new": "Figure 1. Held-out MAE by model and feature timeline. Intervals are 95% patient-cluster bootstrap intervals; the dashed line is the median baseline."
+  },
+  {
+    "paragraph": 21,
+    "old": "For random forest, adding full-encounter variables reduced MAE from 2.00 to 1.68 days, an absolute improvement of 0.32 days on the same held-out patients. The custom L1 model used 2,227 nonzero coefficients with admission features and 2,177 with full-encounter features. Its approximate fit times were 6.0 and 7.2 seconds, respectively. PoissonRegressor fit times were approximately 6.6 seconds (admission) and 4.6 seconds (full encounter); random forest required approximately 22 and 141 seconds, respectively. Scikit-learn PoissonRegressor sometimes produced convergence warnings at 500 iterations; the reported metrics were nevertheless exported by the analysis pipeline.",
+    "new": "For random forest, adding full-encounter variables reduced MAE from 2.25 to 1.69 days, an absolute improvement of 0.55 days on the same held-out patients (95% paired interval 0.53–0.57). Intervals used 1,000 patient-cluster bootstrap samples and condition on the fitted models. The custom L1 model used 135 of 136 coefficients with admission features and 187 of 235 with full-encounter features; these counts do not establish substantial sparsity. Approximate final fit times were 5.5 and 19.1 seconds for the custom L1 model, 0.2 and 0.6 seconds for PoissonRegressor, and 30.5 and 138.3 seconds for random forest. Fit, prediction, preprocessing, and tuning times were recorded separately; all retained fits passed convergence checks."
+  },
+  {
+    "paragraph": 23,
+    "old": "The results show that the apparent predictive value depends on when predictors become available. Admission-feature models improved on the mean baseline, but their errors remained higher than those of full-encounter models. The random forest's 0.32-day MAE reduction with full-encounter information is consistent with the concern that variables accumulated during a hospital stay can make retrospective prediction look more accurate than a model that must operate at admission. The full-encounter result should therefore not be interpreted as the expected performance of an admission-time decision-support tool.",
+    "new": "The results show that the apparent predictive value depends on when predictors become available. Admission-oriented models improved on the mean baseline but did not outperform the median baseline; their errors remained higher than those of full-encounter models. The random forest's 0.55-day MAE reduction with full-encounter information is consistent with the concern that variables accumulated during a hospital stay can make retrospective prediction look more accurate than a model that must operate at admission. The full-encounter result should therefore not be interpreted as the expected performance of an admission-time decision-support tool."
+  },
+  {
+    "paragraph": 24,
+    "old": "The custom L1 Poisson implementation demonstrates a computational approach to regularized count-outcome modeling with sparse, high-dimensional predictors. It achieved an admission MAE of 2.17 days and fit in approximately six seconds. The package PoissonRegressor was more accurate in this experiment, while random forest was competitive on admission features and strongest on the full feature set but substantially slower in the full-encounter experiment. These comparisons are specific to this dataset, preprocessing pipeline, and parameterization.",
+    "new": "The custom L1 Poisson implementation demonstrates a computational approach to regularized count-outcome modeling with sparse design matrices. The challenge lies in stable optimization of a nonlinear, nonsmooth objective and repeated grouped cross-validation, rather than unusually large feature dimensionality. It achieved an admission MAE of 2.24 days and fit in approximately 5.5 seconds. The package Poisson model was faster under its solver and tolerance settings, while random forest was strongest on the full feature set but substantially slower. These comparisons are specific to this dataset, preprocessing pipeline, regularization and parameterization; they do not compare equivalent optimization objectives."
+  },
+  {
+    "paragraph": 25,
+    "old": "Several limitations matter. The data cover 1999–2008 and may not represent current clinical practice. LOS is restricted/capped at 14 days in the analytic extract, limiting conclusions about longer stays. The dataset does not provide within-stay timestamps for all variables, and the timing of discharge disposition and diagnosis fields is uncertain. Missingness in variables such as weight and medical specialty may also affect model behavior. Finally, feature importance and coefficient analyses were conducted in the project code, but their detailed rankings are not reproduced here; no specific feature-level clinical conclusion is asserted.",
+    "new": "Several limitations matter. The data cover 1999–2008 and may not represent current clinical practice. Source inclusion was restricted to stays of 1–14 days, limiting conclusions about longer stays; this is not documented as censoring or top-coding. The dataset does not provide within-stay timestamps for all variables. Missingness in medical specialty and payer may affect model behavior. The same test set was inspected in the earlier analysis, so this is a methodological reanalysis rather than an untouched confirmatory evaluation. Poisson regression models a positive conditional mean, whereas MAE favors a conditional median; we do not assume a correctly specified Poisson distribution. Exploratory admission-forest permutation analysis ranked medical specialty highest (mean MAE increase 0.043 days); these conditional predictive associations are not causal effects."
+  },
+  {
+    "paragraph": 27,
+    "old": "Using patient-grouped validation, this study found that adding full-encounter information improved LOS prediction, but part of that improvement reflects information that may not be available at admission. The 0.32-day random-forest MAE gap quantifies this difference in the held-out sample. Patient-level splitting is important when individuals contribute multiple encounters. The custom L1 Poisson model provided a sparse, computationally efficient implementation, while the package Poisson and random-forest models served as benchmarks. Future work could evaluate contemporary data, explicitly timestamp predictors, assess prolonged-stay classification, and compare runtime as sample size increases.",
+    "new": "Using patient-grouped validation, this study found that adding full-encounter information improved LOS prediction, but part of that improvement reflects information that may not be available at admission. The 0.55-day random-forest MAE gap describes this difference in the held-out sample; it is not a causal estimate of leakage. Patient-level splitting is important when individuals contribute multiple encounters. The custom L1 Poisson model provided a numerically checked implementation extending the original proximal-gradient model, while the package Poisson and random-forest models served as benchmarks. Future work could evaluate contemporary data, explicitly timestamp predictors, assess prolonged-stay classification, and validate predictions in new patients and settings."
+  },
+  {
+    "paragraph": 29,
+    "old": "Aayush Sheth: Custom L1 Poisson implementation, analysis pipeline and computational work, GitHub repository, and report preparation.",
+    "new": "Aayush Sheth: Initial custom L1 Poisson implementation, analysis pipeline and computational work, original GitHub repository, and report preparation."
+  },
+  {
+    "paragraph": 30,
+    "old": "Lizi Yang: Project proposal, exploratory data analysis, scikit-learn/random-forest experiments, presentation slides, and report preparation.",
+    "new": "Lizi Yang: Project proposal, exploratory analysis and presentation slides; methodological review, analysis and numerical-check revisions, figure updates, and report editing with ChatGPT assistance."
+  },
+  {
+    "paragraph": 31,
+    "old": "Please confirm that these descriptions accurately reflect the final division of work before submission.",
+    "new": ""
+  },
+  {
+    "paragraph": 33,
+    "old": "ChatGPT was used to assist with drafting and organizing the report. The authors are responsible for reviewing the description of methods, checking all reported values against the analysis outputs, and confirming the final submission.",
+    "new": "ChatGPT was used to assist with code development and debugging, analysis review, and report drafting and editing. Outputs were checked against the data, independent numerical optimization, convergence diagnostics, and reproduced analysis results. The authors remain responsible for understanding and explaining the submitted work."
+  },
+  {
+    "paragraph": 34,
+    "old": "Before submission, specify all generative AI tools used, describe how each was used, and state how the resulting content and code were verified. The course instructions require disclosure of tools, uses, and verification. Do not claim that the reproducibility pipeline was rerun unless it was actually rerun and checked.",
+    "new": "Complete prompt-and-output histories will be retained until final grades are issued and provided to the instructor upon request."
+  },
+  {
+    "paragraph": 37,
+    "old": "2. Strack, B., et al. (2014). Associated publication describing the diabetes hospital dataset. BioMed Research International.",
+    "new": "2. Strack, B., et al. (2014). Impact of HbA1c measurement on hospital readmission rates: Analysis of 70,000 clinical database patient records. BioMed Research International, 2014, 781670. doi:10.1155/2014/781670."
+  },
+  {
+    "paragraph": 39,
+    "old": "Project repository: https://github.com/acsheth/BIOSTAT-625-Final-Project",
+    "new": "Project repository: https://github.com/acsheth/BIOSTAT-625-Final-Project\nRevision pull request: https://github.com/acsheth/BIOSTAT-625-Final-Project/pull/1"
+  },
+  {
+    "after_paragraph": 15,
+    "old": "",
+    "new": "Computational challenge and checks. The L1 objective is nonsmooth and its Poisson curvature depends on the current prediction, so a fixed heuristic step need not be reliable. Backtracking enforces a smooth-loss bound; a maximum KKT residual of 0.0001 checks stationarity. Independent SciPy optimization on simulated data at penalties 0 and 0.1 gave maximum prediction differences below 0.000001 and objective differences below 0.00000001. A closed-form intercept-only check also passed. Patient grouping and fold-specific transformations prevent identity overlap and preprocessing leakage during model tuning."
+  },
+  {
+    "after_paragraph": 21,
+    "old": "",
+    "new": "Computational scaling. Figure 2 summarizes three repeated fits at each of 1,000, 5,000, 10,000, 25,000 and 50,000 training encounters. Matrix row selection was performed before timing. The design dimension was fixed, preprocessing and tuning were excluded, and one RF worker and one numerical-library thread were configured. These timings describe the tested implementations; different penalties, solvers and stopping rules prevent attributing the gap solely to implementation efficiency."
+  }
+]

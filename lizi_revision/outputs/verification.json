@@ -2,8 +2,10 @@
   "passed": true,
   "model_rows_verified": 15,
   "cv_rows_verified": 108,
-  "original_files_verified_unchanged": 29,
-  "baseline_local_commit": "4766bf2c8934c34ca400748777b836c7b6cf92c6",
+  "original_files_verified_unchanged": 28,
+  "integrity_baseline": "recorded upstream SHA256 manifest",
+  "raw_data_sha256": "da21942c25a10a51a8842907ab01a8530b06232616b17d317441d592a20c4359",
+  "intentional_submission_exclusion": "diabetic_data.csv (large raw file; available through downloader)",
   "upstream_commit": "079deb626afc0cd42212513c89ad7d5dd380a358",
   "original_sha256": {
     ".gitignore": "ac6ec33dcda141cb893fdef72930ed17d1645bae3e49082842e4eb542ecc20ec",
@@ -11,7 +13,6 @@
     "IDS_mapping.csv": "d75eb9283fa1f81c6c096a53870f26eb7f9b1b3c2d52bc97b718b534ee9d8f91",
     "README.md": "4b04eb6afb7041b3fe94be2649575f8d7cfe60cc9f76622c474f46878f700e18",
     "config/project.yaml": "159032bd4934436d462452ab852f9d8f2c1c6384006d693e6e8671b50d7d7587",
-    "diabetic_data.csv": "da21942c25a10a51a8842907ab01a8530b06232616b17d317441d592a20c4359",
     "outputs/dataset_summary.json": "89b3be1829abecbcad3922027e89726a19caef37dde6823bb6d3535baa3c99bd",
     "outputs/results.json": "58c82ef11f622676faca58807b0a9ac7f7aa8108bb8918d87c28af049beae457",
     "report/final_report.Rmd": "e715723f215b5ed23cf5e054a8cc70f543fc5638897e444efa619b2a4c315797",
@@ -34,13 +35,15 @@
     "website/data/results.json": "58c82ef11f622676faca58807b0a9ac7f7aa8108bb8918d87c28af049beae457",
     "website/index.html": "95151620fc8aad85b47e0ca1207ebc7f4e62322cbc0579903a7a4819141e08a4",
     "website/main.js": "3fcceefc2d323a40344cd4fba151ce2ac699bc36546be8e4bb9adcfbba099096",
-    "website/styles.css": "4492a1d4ca80e53169157aa318f86436be52a2a38b5a3ff3b265fbd44d968b78"
+    "website/styles.css": "4492a1d4ca80e53169157aa318f86436be52a2a38b5a3ff3b265fbd44d968b78",
+    "diabetic_data.csv": "da21942c25a10a51a8842907ab01a8530b06232616b17d317441d592a20c4359"
   },
   "checks": [
     "metrics recomputed from local predictions",
     "all final and CV custom KKT residuals within threshold",
     "all recorded custom objective paths monotone",
     "original mean baseline reproduced",
-    "original files byte-identical"
+    "28 original non-data files byte-identical",
+    "ignored local raw data matches documented checksum"
   ]
 }

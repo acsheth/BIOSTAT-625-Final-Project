@@ -1,0 +1,7 @@
+outputs/*private.npz
+*.log
+report/*.tex
+report/*.log
+report/*.aux
+report/*_files/
+report/*_cache/

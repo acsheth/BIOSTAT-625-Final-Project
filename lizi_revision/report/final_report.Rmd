@@ -1,0 +1,141 @@
+---
+title: "Hospital Length of Stay Prediction in Patients with Diabetes"
+subtitle: "Feature availability and computational validation"
+author: "Aayush Sheth and Lizi Yang"
+date: "BIOSTAT 625  University of Michigan  December 2026"
+output:
+  pdf_document:
+    number_sections: false
+    keep_tex: false
+  word_document:
+    toc: false
+geometry: margin=0.7in
+fontsize: 10pt
+header-includes:
+  - \usepackage{booktabs}
+  - \usepackage{float}
+  - \usepackage{setspace}
+  - \setstretch{0.98}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo=FALSE,message=FALSE,warning=FALSE,fig.align='center',out.width='100%',fig.pos='H')
+library(jsonlite)
+library(knitr)
+library(dplyr)
+o <- file.path('..','outputs')
+f <- file.path('..','figures')
+m <- read.csv(file.path(o,'model_metrics.csv'))
+meta <- fromJSON(file.path(o,'run_metadata.json'))
+v <- fromJSON(file.path(o,'validation.json'))
+g <- read.csv(file.path(o,'paired_comparisons.csv'))
+imp <- read.csv(file.path(o,'permutation_importance_summary.csv'))
+runtime <- read.csv(file.path(o,'runtime_scaling_summary.csv'))
+metric <- function(fs,mod,col='mae') m[m$feature_set==fs & m$model==mod,col][1]
+fmt <- function(x,d=2) formatC(x,format='f',digits=d)
+gap <- g[g$model=='random_forest' & g$comparison=='admission minus full_encounter',]
+best <- m[m$feature_set=='admission' & !grepl('baseline',m$model),]
+best <- best[which.min(best$mae),]
+labels <- c(custom_l1='Custom L1 Poisson',sklearn_l2='Package L2 Poisson',random_forest='Random forest',
+            mean_baseline='Mean baseline',median_baseline='Median baseline')
+```
+
+## Abstract
+
+We examined hospital length of stay (LOS) prediction using 101,766 encounters from 71,518 patients in the UCI Diabetes 130-US Hospitals dataset. We compared conservative admission-oriented predictors, a diagnosis sensitivity set, and full-encounter information. Evaluation used a patient-grouped holdout and training-only grouped cross-validation. Models included mean and median baselines, a revised custom L1 Poisson solver, package L2 Poisson regression, and random forest. Random-forest test MAE was `r fmt(metric('admission','random_forest'))` days with admission-oriented information and `r fmt(metric('full_encounter','random_forest'))` days with full-encounter information. The paired reduction was `r fmt(gap$mae_reduction)` days (95% patient-cluster bootstrap interval `r fmt(gap$ci_low)` to `r fmt(gap$ci_high)`). Numerical validation and convergence diagnostics supported the revised solver. This retrospective feature-set comparison is not prospective clinical validation or a causal estimate of leakage.
+
+## Introduction and data
+
+LOS forecasts may support hospital resource planning, but variables accumulated during a stay are unavailable for prediction at admission. We asked how feature availability changes prediction error, how a custom count-regression implementation compares with package models, and which admission-oriented variables carry predictive information.
+
+The UCI cohort covers 1999–2008 and includes only inpatient diabetic encounters with laboratory testing, medication administration, and stays of 1–14 days [1,2]. Longer stays were excluded by the source inclusion criteria; LOS is not documented as top-coded or right-censored. Mean LOS was `r fmt(meta$summary$mean_los)` days, and `r fmt(meta$summary$pct_los_ge_7,1)`% of encounters lasted at least seven days.
+
+```{r los, fig.cap='Length of stay in the source cohort.', out.width='70%'}
+knitr::include_graphics(file.path(f,'los_distribution.png'))
+```
+
+## Feature definitions and preprocessing
+
+The admission-oriented set included race, gender, age category, admission type and source, payer, admitting specialty, and prior outpatient, emergency, and inpatient encounter counts. These are operational administrative/admission-oriented variables; the dataset does not verify their exact recording times. The diagnosis sensitivity set added three ICD-9 chapter categories and diagnosis count. The full-encounter set further added discharge disposition, laboratory/procedure/medication counts, glucose and A1C categories, and diabetes treatment-change indicators. Discharge disposition was excluded from both earlier sets. Weight was omitted because of extreme missingness; chapter categories replaced raw diagnosis-code dummies.
+
+Categorical IDs were one-hot encoded. Missing categorical values received an explicit level; numeric values were median-imputed and scaled without centering. The literal laboratory category “None” was preserved as no test. All fitted preprocessing was learned from the relevant training patients only.
+
+
+## Validation and predictive results
+
+We retained the original 80/20 patient-grouped split (seed 625): `r format(meta$summary$train_encounters,big.mark=',')` training encounters from `r format(meta$summary$train_patients,big.mark=',')` patients and `r format(meta$summary$test_encounters,big.mark=',')` test encounters from `r format(meta$summary$test_patients,big.mark=',')` patients, with zero patient overlap. Three-fold GroupKFold within training patients selected L1 and L2 penalties separately from `r paste(meta$alpha_grid,collapse=', ')`, using mean fold MAE. Each fold fitted a fresh preprocessor. Random forest retained 120 trees, maximum depth 14, and minimum leaf size 40 as a fixed benchmark; it was not tuned. The test set was not used for parameter selection in this revision, although it had been inspected in the earlier analysis.
+
+```{r metrics-table}
+tab <- m %>% filter(!grepl('baseline',model) | feature_set=='admission') %>%
+  mutate(Set=case_when(grepl('baseline',model)~'All sets',feature_set=='admission'~'Admission',
+                      feature_set=='diagnosis_sensitivity'~'Plus diagnoses',TRUE~'Full encounter'),
+         Model=unname(labels[model]), MAE=fmt(mae),
+         Interval=paste0(fmt(mae_ci_low),' to ',fmt(mae_ci_high)),Deviance=fmt(poisson_deviance)) %>%
+  select(Set,Model,MAE,Interval,Deviance)
+knitr::kable(tab,booktabs=TRUE,align=c('l','l','r','c','r'),
+             col.names=c('Feature set','Model','MAE','95% interval','Deviance'),
+             caption='Held-out performance. MAE is in days. Baselines predict a training constant.')
+```
+
+```{r mae, fig.cap='Model MAE with 95% patient-cluster bootstrap intervals.', out.width='88%'}
+knitr::include_graphics(file.path(f,'model_mae.png'))
+```
+
+The admission-oriented random forest had MAE `r fmt(metric('admission','random_forest'))` days versus `r fmt(metric('admission','median_baseline'))` for the median baseline, and did not outperform it in this sample. Adding diagnosis information changed its MAE to `r fmt(metric('diagnosis_sensitivity','random_forest'))` days; the full-encounter model achieved `r fmt(metric('full_encounter','random_forest'))` days. Intervals used 1,000 paired resamples of test patients, preserving each sampled patient's encounters. They quantify test-patient sampling variability conditional on fitted models, not uncertainty from retraining. The improvement across nested sets describes added retrospective information; it does not isolate a causal amount of leakage.
+
+
+## Computational implementation and validation
+
+The revised custom solver minimized mean Poisson negative log-likelihood plus an L1 coefficient penalty, leaving the intercept unpenalized. It used sparse matrix products, accelerated proximal-gradient updates, backtracking on the smooth loss, and monotone restarts. A maximum Karush–Kuhn–Tucker (KKT) residual of $10^{-4}$ defined convergence. The original implementation remains unchanged in the repository; this revised solver is separate.
+
+On simulated data, independent bound-constrained SciPy optimization represented each coefficient as a difference of two nonnegative variables. For penalties 0 and 0.1, maximum prediction differences were below $10^{-6}$ and objective differences below $10^{-8}$. An intercept-only check recovered the sample mean. All retained final fits and CV fits met their convergence checks; custom final KKT residuals are exported alongside their histories. This verifies the tested cases rather than proving correctness for every possible dataset.
+
+```{r computational-table}
+ct <- m %>% filter(!grepl('baseline',model),feature_set=='admission') %>%
+  transmute(Model=unname(labels[model]),`Fit seconds`=fmt(fit_seconds),
+            `Prediction seconds`=fmt(predict_seconds,3),`Tuning seconds`=fmt(tuning_seconds),
+            Iterations=ifelse(n_iter==0,'NA',n_iter))
+knitr::kable(ct,booktabs=TRUE,caption='Admission-model times from the recorded run. Tuning excludes preprocessing.')
+```
+
+The package model uses L2 regularization with a Newton--Cholesky solver and is a predictive benchmark, not an equivalent L1 optimizer [3]. The selected L1 penalties were `r paste(m$alpha[m$model=='custom_l1'],collapse=', ')` across the three feature sets. Values at grid boundaries limit conclusions about the optimal regularization strength. Nonzero coefficient counts alone do not establish useful sparsity.
+
+```{r convergence, fig.cap='Convergence of final custom L1 fits.', out.width='65%'}
+knitr::include_graphics(file.path(f,'solver_convergence.png'))
+```
+
+```{r timing, fig.cap='Runtime scaling with three repeated fits at each sample size.', out.width='65%'}
+knitr::include_graphics(file.path(f,'runtime_scaling.png'))
+```
+
+Timing used one RF worker and one configured numerical-library thread. The scaling experiment used nested random encounter subsets of the training design matrix with fixed dimensions and admission-selected penalties. It excluded preprocessing and tuning; intervals show the range of three fits. Results are machine- and configuration-specific, and faster fits across different model classes do not establish algorithmic superiority.
+
+
+## Interpretation and limitations
+
+The analysis supports a practical distinction between information plausibly available near admission and information from a completed encounter. Full-encounter accuracy cannot be interpreted as expected admission-time performance. Even the conservative set has no verified timestamps. Missingness, administrative coding, historical practice, and the source restriction to 1–14-day stays limit transportability. Patient splitting addresses repeated individuals but does not establish generalization to new hospitals or future periods.
+
+```{r errors, fig.cap='Random-forest errors by observed LOS.', out.width='72%'}
+knitr::include_graphics(file.path(f,'error_by_los.png'))
+```
+
+Aggregate MAE should be interpreted alongside the LOS-specific error pattern in Figure 5. Poisson regression supplies positive conditional-mean predictions, but LOS is bounded in this cohort and has empirical variance `r fmt(meta$summary$variance_los)`, exceeding its mean `r fmt(meta$summary$mean_los)`. We do not assume a correct Poisson distribution or use Poisson standard errors for clinical inference. Models trained on Poisson loss estimate a mean, whereas the median baseline is directly aligned with absolute-error loss.
+
+Exploratory admission-forest permutation analysis ranked **`r gsub('_',' ',imp$variable[1])`** highest, with a mean MAE increase of `r fmt(imp$mean_increase[1],3)` days over three shuffles. Full rankings and a figure are supplied separately. Permutations operate on entire original variables before one-hot encoding; correlated features may share or dilute importance. These associations are not causal effects and were not used for model tuning.
+
+## Conclusion
+
+Predictive performance depended on feature availability. The revised analysis preserved patient-grouped validation, separated uncertain diagnosis timing from the conservative set, and supported the custom computational contribution with independent numerical checks, recorded convergence, and runtime experiments. Contemporary timestamped data and a new validation cohort are needed before interpreting these results as an admission-time clinical tool. XGBoost and prolonged-stay classification were deferred to keep the final analysis focused.
+
+## Contributions and AI assistance
+
+**Aayush Sheth:** original custom-model implementation, analysis pipeline, repository, and initial reporting. **Lizi Yang:** proposal and presentation development, methodological review, revised analyses and validation, figures, and report revision with AI assistance. ChatGPT/Codex assisted code review, implementation, debugging, figures, and writing. The initial repository also credits Cursor. Automated verification included the independent solver comparisons, patient-overlap assertions, fold-specific preprocessing checks, and consistency checks between exported data and report inputs. Human authors remain responsible for reviewing the final code, contributions, disclosure, and interpretation.
+
+## References
+
+1. Clore J, Cios K, DeShazo J, Strack B. Diabetes 130-US Hospitals for Years 1999–2008. UCI Machine Learning Repository; 2014. doi:10.24432/C5230J.
+2. Strack B, et al. Impact of HbA1c measurement on hospital readmission rates: analysis of 70,000 clinical database patient records. *BioMed Research International*. 2014;2014:781670. doi:10.1155/2014/781670.
+3. Pedregosa F, et al. Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research*. 2011;12:2825–2830.
+
+**Repository:** <https://github.com/acsheth/BIOSTAT-625-Final-Project>  
+**Revised analysis and reproducible sources:** `lizi_revision/` (upstream snapshot 079deb6).

@@ -1,3 +1,26 @@
+# BIOSTAT 625 Final Project: Predicting Hospital Length of Stay in Patients with Diabetes
+
+**Aayush Sheth and Lizi Yang | University of Michigan**
+
+## Final submission — start here
+
+The final, revised analysis was merged into the main branch in [PR #1](https://github.com/acsheth/BIOSTAT-625-Final-Project/pull/1). The files in `lizi_revision/` are the authoritative version for grading and reproduction.
+
+- **[Final report (PDF)](lizi_revision/report/final_report.pdf)**
+- [Report source (R Markdown)](lizi_revision/report/final_report.Rmd)
+- [Reproduction instructions and revised project documentation](lizi_revision/README.md)
+- [Model performance results](lizi_revision/outputs/model_metrics.csv)
+- [Revised analysis and supporting files](lizi_revision/)
+
+The final project compares prediction accuracy and computational efficiency across feature-availability settings, with patient-grouped validation, a custom sparse L1-regularized Poisson solver, library benchmarks, and a median baseline. Full-encounter predictors are included to illustrate information leakage, not as a deployable admission-time model.
+
+The original implementation, proposal, outputs, report template, slides, and website are retained as development history. The top-level `src/`, `scripts/`, `config/`, `outputs/`, `report/`, `slides/`, and `website/` directories reflect the earlier analysis; their numbers and reproduction commands should not be used in place of the final report or revised workflow.
+
+---
+
+<details>
+<summary>Earlier project brief (archived draft; superseded by the final submission above)</summary>
+
 # BIOSTAT 625 Final Report — Master Brief (for report writing)
 
 > **Use this file with ChatGPT:** Ask it to write a **≤ 5 page** final report (R Markdown → PDF per syllabus) using the sections below. Include **ggplot2** figure descriptions (LOS histogram, MAE bar chart). Add **author contributions** and **generative AI disclosure** at the end.
@@ -300,3 +323,5 @@ pred = model.predict(X_test_sparse)
 ## Authors
 
 Aayush Sheth & Lizi Yang — BIOSTAT 625, University of Michigan.
+
+</details>

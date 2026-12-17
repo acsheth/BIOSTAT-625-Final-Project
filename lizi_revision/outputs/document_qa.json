@@ -1,0 +1,13 @@
+{
+  "submission_pdf_pages": 4,
+  "prepared_with": "R Markdown / rmarkdown::render",
+  "clean_word_pages": 4,
+  "tracked_word_pages": 5,
+  "accepted_tracked_text_and_table_match_clean": true,
+  "accepted_drawings": 2,
+  "tracked_insertions": 145,
+  "tracked_deletions": 114,
+  "title_and_six_numbered_sections_retained": true,
+  "clean_word_and_submission_pdf_visually_reviewed": true,
+  "repository_links_position": "Introduction, after research questions"
+}

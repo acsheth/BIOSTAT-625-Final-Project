@@ -1,0 +1,14 @@
+Feature set,Model,MAE (days),Poisson deviance
+Admission,Mean baseline,2.34,1.85
+Admission,Median baseline,2.24,1.88
+Admission,Custom L1 Poisson,2.24,1.74
+Admission,PoissonRegressor,2.25,1.74
+Admission,Random forest,2.25,1.74
+Plus diagnoses,Custom L1 Poisson,2.09,1.54
+Plus diagnoses,PoissonRegressor,2.09,1.54
+Plus diagnoses,Random forest,2.10,1.55
+Full encounter,Mean baseline,2.34,1.85
+Full encounter,Median baseline,2.24,1.88
+Full encounter,Custom L1 Poisson,1.73,1.09
+Full encounter,PoissonRegressor,1.73,1.09
+Full encounter,Random forest,1.69,1.06

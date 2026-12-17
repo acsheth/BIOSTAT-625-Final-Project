@@ -1,0 +1,101 @@
+{
+  "upstream_commit": "079deb626afc0cd42212513c89ad7d5dd380a358",
+  "data_sha256": "da21942c25a10a51a8842907ab01a8530b06232616b17d317441d592a20c4359",
+  "python": "3.10.20 | packaged by conda-forge | (main, Mar  5 2026, 17:06:34) [Clang 19.1.7 ]",
+  "executable": "/Users/liz/miniforge3/envs/pyscenic/bin/python",
+  "platform": "macOS-15.6.1-arm64-arm-64bit",
+  "numpy": "1.23.5",
+  "pandas": "1.5.3",
+  "scipy": "1.15.3",
+  "scikit_learn": "1.7.2",
+  "seed": 625,
+  "alpha_grid": [
+    1e-05,
+    0.0001,
+    0.001,
+    0.01,
+    0.1,
+    1.0
+  ],
+  "cv_folds": 3,
+  "bootstrap_replicates": 1000,
+  "rf_n_jobs": 1,
+  "feature_sets": {
+    "admission": [
+      "race",
+      "gender",
+      "age",
+      "admission_type_id",
+      "admission_source_id",
+      "payer_code",
+      "medical_specialty",
+      "number_outpatient",
+      "number_emergency",
+      "number_inpatient"
+    ],
+    "diagnosis_sensitivity": [
+      "race",
+      "gender",
+      "age",
+      "admission_type_id",
+      "admission_source_id",
+      "payer_code",
+      "medical_specialty",
+      "number_outpatient",
+      "number_emergency",
+      "number_inpatient",
+      "diag_1_chapter",
+      "diag_2_chapter",
+      "diag_3_chapter",
+      "number_diagnoses"
+    ],
+    "full_encounter": [
+      "race",
+      "gender",
+      "age",
+      "admission_type_id",
+      "admission_source_id",
+      "payer_code",
+      "medical_specialty",
+      "number_outpatient",
+      "number_emergency",
+      "number_inpatient",
+      "diag_1_chapter",
+      "diag_2_chapter",
+      "diag_3_chapter",
+      "number_diagnoses",
+      "discharge_disposition_id",
+      "num_lab_procedures",
+      "num_procedures",
+      "num_medications",
+      "max_glu_serum",
+      "A1Cresult",
+      "change",
+      "diabetesMed"
+    ]
+  },
+  "summary": {
+    "n_encounters": 101766,
+    "n_patients": 71518,
+    "mean_los": 4.395986871843248,
+    "variance_los": 8.91078082108426,
+    "pct_los_ge_7": 20.78199005561779,
+    "train_encounters": 81360,
+    "test_encounters": 20406,
+    "train_patients": 57214,
+    "test_patients": 14304,
+    "patient_overlap": 0,
+    "fold_patient_overlaps": [
+      0,
+      0,
+      0
+    ]
+  },
+  "notes": [
+    "No post-hoc test-set model tuning.",
+    "RF settings fixed to upstream; Poisson penalties tuned separately.",
+    "No performance clipping to 1-14 days.",
+    "Timing is one final fit, not a repeated speed benchmark.",
+    "Patient-grouped holdout is reused from original design; it is not a new external validation."
+  ]
+}

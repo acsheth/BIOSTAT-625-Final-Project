@@ -1,0 +1,47 @@
+feature_set,variable,encoding,timing
+admission,race,categorical one-hot,administrative admission-oriented; no timestamps
+admission,gender,categorical one-hot,administrative admission-oriented; no timestamps
+admission,age,categorical one-hot,administrative admission-oriented; no timestamps
+admission,admission_type_id,categorical one-hot,administrative admission-oriented; no timestamps
+admission,admission_source_id,categorical one-hot,administrative admission-oriented; no timestamps
+admission,payer_code,categorical one-hot,administrative admission-oriented; no timestamps
+admission,medical_specialty,categorical one-hot,administrative admission-oriented; no timestamps
+admission,number_outpatient,scaled numeric,administrative admission-oriented; no timestamps
+admission,number_emergency,scaled numeric,administrative admission-oriented; no timestamps
+admission,number_inpatient,scaled numeric,administrative admission-oriented; no timestamps
+diagnosis_sensitivity,race,categorical one-hot,administrative admission-oriented; no timestamps
+diagnosis_sensitivity,gender,categorical one-hot,administrative admission-oriented; no timestamps
+diagnosis_sensitivity,age,categorical one-hot,administrative admission-oriented; no timestamps
+diagnosis_sensitivity,admission_type_id,categorical one-hot,administrative admission-oriented; no timestamps
+diagnosis_sensitivity,admission_source_id,categorical one-hot,administrative admission-oriented; no timestamps
+diagnosis_sensitivity,payer_code,categorical one-hot,administrative admission-oriented; no timestamps
+diagnosis_sensitivity,medical_specialty,categorical one-hot,administrative admission-oriented; no timestamps
+diagnosis_sensitivity,number_outpatient,scaled numeric,administrative admission-oriented; no timestamps
+diagnosis_sensitivity,number_emergency,scaled numeric,administrative admission-oriented; no timestamps
+diagnosis_sensitivity,number_inpatient,scaled numeric,administrative admission-oriented; no timestamps
+diagnosis_sensitivity,diag_1_chapter,categorical one-hot,timing uncertain
+diagnosis_sensitivity,diag_2_chapter,categorical one-hot,timing uncertain
+diagnosis_sensitivity,diag_3_chapter,categorical one-hot,timing uncertain
+diagnosis_sensitivity,number_diagnoses,scaled numeric,timing uncertain
+full_encounter,race,categorical one-hot,administrative admission-oriented; no timestamps
+full_encounter,gender,categorical one-hot,administrative admission-oriented; no timestamps
+full_encounter,age,categorical one-hot,administrative admission-oriented; no timestamps
+full_encounter,admission_type_id,categorical one-hot,administrative admission-oriented; no timestamps
+full_encounter,admission_source_id,categorical one-hot,administrative admission-oriented; no timestamps
+full_encounter,payer_code,categorical one-hot,administrative admission-oriented; no timestamps
+full_encounter,medical_specialty,categorical one-hot,administrative admission-oriented; no timestamps
+full_encounter,number_outpatient,scaled numeric,administrative admission-oriented; no timestamps
+full_encounter,number_emergency,scaled numeric,administrative admission-oriented; no timestamps
+full_encounter,number_inpatient,scaled numeric,administrative admission-oriented; no timestamps
+full_encounter,diag_1_chapter,categorical one-hot,timing uncertain
+full_encounter,diag_2_chapter,categorical one-hot,timing uncertain
+full_encounter,diag_3_chapter,categorical one-hot,timing uncertain
+full_encounter,number_diagnoses,scaled numeric,timing uncertain
+full_encounter,discharge_disposition_id,categorical one-hot,post-admission or full encounter
+full_encounter,num_lab_procedures,scaled numeric,post-admission or full encounter
+full_encounter,num_procedures,scaled numeric,post-admission or full encounter
+full_encounter,num_medications,scaled numeric,post-admission or full encounter
+full_encounter,max_glu_serum,categorical one-hot,post-admission or full encounter
+full_encounter,A1Cresult,categorical one-hot,post-admission or full encounter
+full_encounter,change,categorical one-hot,post-admission or full encounter
+full_encounter,diabetesMed,categorical one-hot,post-admission or full encounter

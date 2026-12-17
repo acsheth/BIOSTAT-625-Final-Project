@@ -1,0 +1,10 @@
+outputs/*private.npz
+/data/
+*.log
+report/*.tex
+report/*.log
+report/*.aux
+report/*_files/
+report/*_cache/
+
+report/*.knit.md

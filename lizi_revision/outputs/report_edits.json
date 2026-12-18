@@ -82,7 +82,7 @@
   {
     "paragraph": 33,
     "old": "ChatGPT was used to assist with drafting and organizing the report. The authors are responsible for reviewing the description of methods, checking all reported values against the analysis outputs, and confirming the final submission.",
-    "new": "ChatGPT was used to assist with code development and debugging, analysis review, and report drafting and editing. Outputs were checked against the data, independent numerical optimization, convergence diagnostics, and reproduced analysis results. The authors remain responsible for understanding and explaining the submitted work."
+    "new": "The initial code commit credits Cursor as a co-author. We used ChatGPT and Codex to develop and debug code, review analyses, and draft and edit the report. Outputs were checked against the data, independent numerical optimization, convergence diagnostics, and reproduced analysis results. The authors remain responsible for understanding and explaining the submitted work."
   },
   {
     "paragraph": 34,

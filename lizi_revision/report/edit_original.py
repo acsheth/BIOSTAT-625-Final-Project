@@ -58,7 +58,7 @@ def edits(original):
       29: original[29].text.replace('Custom L1 Poisson implementation','Initial custom L1 Poisson implementation').replace('GitHub repository','original GitHub repository'),
       30: 'Lizi Yang: Project proposal, exploratory analysis and presentation slides; methodological review, analysis and numerical-check revisions, figure updates, and report editing with ChatGPT assistance.',
       31: '',
-      33: 'ChatGPT was used to assist with code development and debugging, analysis review, and report drafting and editing. Outputs were checked against the data, independent numerical optimization, convergence diagnostics, and reproduced analysis results. The authors remain responsible for understanding and explaining the submitted work.',
+      33: 'The initial code commit credits Cursor as a co-author. We used ChatGPT and Codex to develop and debug code, review analyses, and draft and edit the report. Outputs were checked against the data, independent numerical optimization, convergence diagnostics, and reproduced analysis results. The authors remain responsible for understanding and explaining the submitted work.',
       34: 'Complete prompt-and-output histories will be retained until final grades are issued and provided to the instructor upon request.',
       37: '2. Strack, B., et al. (2014). Impact of HbA1c measurement on hospital readmission rates: Analysis of 70,000 clinical database patient records. BioMed Research International, 2014, 781670. doi:10.1155/2014/781670.',
       39: original[39].text + '\nRevision pull request: https://github.com/acsheth/BIOSTAT-625-Final-Project/pull/1'

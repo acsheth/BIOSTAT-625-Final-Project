@@ -2,7 +2,7 @@
   "baseline": "supplied Aayush Word report",
   "original_title_retained": true,
   "original_six_numbered_sections_retained": true,
-  "retained_original_word_fraction": 0.7554980595084088,
+  "retained_original_word_fraction": 0.7529107373868047,
   "original_paragraphs": 40,
   "unchanged_paragraphs": 20,
   "note": "Word changes are tracked at word level; the existing figure and numeric table are updated, with the runtime figure added."
